@@ -7,13 +7,13 @@ struct ContentView: View {
     var body: some View {
         TabView {
             TodayView(store: store)
-                .tabItem { Label("Heute", systemImage: "sun.max") }
+                .tabItem { Label("Heute", systemImage: "sun.max.fill") }
 
             MonthView(store: store)
                 .tabItem { Label("Monat", systemImage: "calendar") }
 
             SettingsView(viewModel: settingsViewModel)
-                .tabItem { Label("Einstellungen", systemImage: "gearshape") }
+                .tabItem { Label("Einstellungen", systemImage: "gearshape.fill") }
         }
         .preferredColorScheme(settingsViewModel.colorScheme)
         .task {

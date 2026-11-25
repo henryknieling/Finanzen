@@ -20,12 +20,13 @@ struct HistoryView: View {
                                 Button {
                                     viewModel.selectMonth(month)
                                 } label: {
-                                    Text(month.formatted(.dateTime.month(.abbreviated).year().locale(Locale(identifier: "de_DE"))).capitalized)
+                                    Text(month.formatted(.dateTime.month(.abbreviated).year().locale(.current)).capitalized)
                                         .font(.subheadline.weight(.semibold))
                                         .padding(.horizontal, 14)
                                         .padding(.vertical, 9)
                                         .foregroundStyle(isSelected ? .white : .primary)
                                         .background(isSelected ? Color.navy : Color(uiColor: .secondarySystemGroupedBackground), in: Capsule())
+                                        .animation(.smooth, value: isSelected)
                                 }
                                 .buttonStyle(.plain)
                                 .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -42,14 +43,19 @@ struct HistoryView: View {
                         VStack(alignment: .leading, spacing: 5) {
                             Text(viewModel.monthTitle)
                                 .font(.headline)
-                            Text(viewModel.expensesForSelectedMonth.count == 1 ? "1 Ausgabe" : "\(viewModel.expensesForSelectedMonth.count) Ausgaben")
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
+                            HStack(spacing: 4) {
+                                Text(viewModel.expensesForSelectedMonth.count.formatted())
+                                Text("Ausgaben")
+                            }
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
                         }
                         Spacer()
-                        Text(viewModel.selectedMonthTotal, format: .currency(code: "EUR").locale(Locale(identifier: "de_DE")))
+                        Text(viewModel.selectedMonthTotal, format: .currency(code: "EUR").locale(.current))
                             .font(.title3.bold())
-                            .foregroundStyle(Color.navy)
+                            .foregroundStyle(.primary)
+                            .contentTransition(.numericText(value: viewModel.selectedMonthTotal))
+                            .animation(.smooth, value: viewModel.selectedMonthTotal)
                     }
                     .padding(.vertical, 5)
                 }
@@ -70,9 +76,9 @@ struct HistoryView: View {
                             }
                         } header: {
                             HStack {
-                                Text(group.date.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(Locale(identifier: "de_DE"))).capitalized)
+                                Text(group.date.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(.current)).capitalized)
                                 Spacer()
-                                Text(viewModel.total(for: group.expenses), format: .currency(code: "EUR").locale(Locale(identifier: "de_DE")))
+                                Text(viewModel.total(for: group.expenses), format: .currency(code: "EUR").locale(.current))
                             }
                         }
                     }

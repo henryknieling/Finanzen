@@ -43,9 +43,9 @@ final class MonthViewModel: ObservableObject {
         let effectiveStart = calendar.isDate(month, equalTo: .now, toGranularity: .month)
             ? max(budgetStartDate, calendar.startOfDay(for: .now))
             : budgetStartDate
-        guard effectiveStart > calendar.startOfDay(for: .now) else { return "Pro Tag verfügbar" }
-        let date = effectiveStart.formatted(.dateTime.day().month(.wide).locale(Locale(identifier: "de_DE")))
-        return "Pro Tag ab \(date)"
+        guard effectiveStart > calendar.startOfDay(for: .now) else { return String(localized: "Pro Tag verfügbar") }
+        let date = effectiveStart.formatted(.dateTime.day().month(.wide).locale(.current))
+        return "\(String(localized: "Pro Tag ab")) \(date)"
     }
 
     var dailyAvailable: Double {
@@ -72,8 +72,14 @@ final class MonthViewModel: ObservableObject {
     }
 
     func loadBudgetInput() {
-        budgetInput = store.hasBudget(for: month) ? String(format: "%.2f", store.budget(for: month)) : ""
+        budgetInput = savedBudgetInput
     }
+
+    private var savedBudgetInput: String {
+        store.hasBudget(for: month) ? String(format: "%.2f", store.budget(for: month)) : ""
+    }
+
+    var hasUnsavedBudget: Bool { budgetInput != savedBudgetInput }
 }
 
 private extension Calendar {

@@ -14,48 +14,38 @@ struct ExpenseEditorView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
-                    VStack(alignment: .leading, spacing: 18) {
-                        Text("BETRAG")
-                            .font(.caption.weight(.bold))
-                            .tracking(1.2)
-                            .foregroundStyle(.white.opacity(0.72))
-                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    VStack(spacing: 6) {
+                        Text("Betrag")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
                             TextField("0,00", text: $viewModel.amountText)
-                                .font(.system(size: 48, weight: .bold, design: .rounded))
+                                .font(.system(size: 52, weight: .bold, design: .rounded))
+                                .monospacedDigit()
                                 .keyboardType(.decimalPad)
                                 .focused($amountFieldFocused)
                                 .textFieldStyle(.plain)
-                                .foregroundStyle(.white)
-                                .tint(.white)
-                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .multilineTextAlignment(.trailing)
+                                .minimumScaleFactor(0.5)
                             Text("€")
-                                .font(.largeTitle.bold())
-                                .foregroundStyle(.white.opacity(0.78))
+                                .font(.system(size: 52, weight: .bold, design: .rounded))
+                                .foregroundStyle(Color.navy)
                         }
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity)
+                        .padding(.horizontal, 24)
                     }
-                    .padding(24)
-                    .frame(maxWidth: .infinity, minHeight: 150, alignment: .leading)
-                    .background(
-                        LinearGradient(colors: [.navy, Color.navy.opacity(0.78)], startPoint: .topLeading, endPoint: .bottomTrailing),
-                        in: RoundedRectangle(cornerRadius: 24)
-                    )
+                    .padding(.vertical, 20)
+                    .frame(maxWidth: .infinity)
 
                     VStack(alignment: .leading, spacing: 0) {
-                        Text("DETAILS")
-                            .font(.caption.weight(.bold))
-                            .tracking(1.1)
-                            .foregroundStyle(.secondary)
-                            .padding(.horizontal, 18)
-                            .padding(.top, 18)
-                            .padding(.bottom, 8)
-
                         HStack {
                             Label("Kategorie", systemImage: "square.grid.2x2")
                                 .foregroundStyle(.primary)
                             Spacer()
                             Picker("Kategorie", selection: $viewModel.category) {
                                 ForEach(viewModel.categories, id: \.self) { category in
-                                    Label(category, systemImage: ExpenseCategory.icon(for: category))
+                                    Label(ExpenseCategory.localizedName(for: category), systemImage: ExpenseCategory.icon(for: category))
                                 }
                             }
                             .labelsHidden()
@@ -82,7 +72,7 @@ struct ExpenseEditorView: View {
                             .padding(.horizontal, 18)
                             .padding(.vertical, 14)
                     }
-                    .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20))
+                    .surfaceCard(cornerRadius: 24)
 
                     if viewModel.original != nil {
                         Button("Ausgabe löschen", systemImage: "trash", role: .destructive) {
@@ -90,7 +80,7 @@ struct ExpenseEditorView: View {
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(18)
-                        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18))
+                        .surfaceCard()
                     }
                 }
                 .padding(20)
@@ -104,21 +94,12 @@ struct ExpenseEditorView: View {
                 try? await Task.sleep(for: .milliseconds(300))
                 amountFieldFocused = true
             }
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                if amountFieldFocused {
-                    HStack {
-                        Spacer()
-                        Button("Fertig", systemImage: "keyboard.chevron.down") {
-                            amountFieldFocused = false
-                        }
-                        .font(.body.weight(.semibold))
-                    }
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 12)
-                    .background(.bar)
-                }
-            }
             .toolbar {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Fertig") { amountFieldFocused = false }
+                        .fontWeight(.semibold)
+                }
                 ToolbarItem(placement: .cancellationAction) {
                     Button { dismiss() } label: { Image(systemName: "xmark") }
                         .accessibilityLabel("Abbrechen")

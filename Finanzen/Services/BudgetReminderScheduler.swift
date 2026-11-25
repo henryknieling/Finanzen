@@ -45,8 +45,8 @@ enum BudgetReminderScheduler {
         guard let date = calendar.nextDate(after: .now, matching: match, matchingPolicy: .nextTime) else { return }
 
         let content = UNMutableNotificationContent()
-        content.title = "Monatsbudget festlegen"
-        content.body = "Lege dein Budget für den neuen Monat in Finanzen fest."
+        content.title = String(localized: "Monatsbudget festlegen")
+        content.body = String(localized: "Lege dein Budget für den neuen Monat in Finanzen fest.")
         content.sound = .default
 
         let components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date)

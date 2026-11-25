@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct TodayView: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @StateObject private var viewModel: TodayViewModel
     @State private var showingAddExpense = false
     @State private var selectedExpense: Expense?
@@ -13,53 +14,16 @@ struct TodayView: View {
         NavigationStack {
             List {
                 Section {
-                    VStack(spacing: 22) {
-                        VStack(spacing: 8) {
-                            Text(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(Locale(identifier: "de_DE"))).capitalized)
-                                .font(.subheadline.weight(.medium))
-                                .foregroundStyle(.secondary)
-                            Text(viewModel.dailyAvailable, format: .currency(code: "EUR").locale(Locale(identifier: "de_DE")))
-                                .font(.system(size: 42, weight: .bold, design: .rounded))
-                                .foregroundStyle(viewModel.dailyAvailable < 0 ? .red : .primary)
-                                .minimumScaleFactor(0.7)
-                                .lineLimit(1)
-                            Text("Heute verfügbar")
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 30)
-                        .background(Color.navy.opacity(0.08), in: RoundedRectangle(cornerRadius: 24))
-
-                        VStack(spacing: 14) {
-                            VStack(spacing: 12) {
-                                budgetDetailRow("Tageslimit", amount: viewModel.dailyLimit)
-                                Divider()
-                                budgetDetailRow("Heute ausgegeben", amount: viewModel.spentToday)
-                                Divider()
-                                budgetDetailRow("Morgen verfügbar", amount: viewModel.tomorrowLimit)
-                            }
-                            .padding(16)
-                            .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18))
-
-                            Button { showingAddExpense = true } label: {
-                                Label("Ausgabe", systemImage: "plus")
-                                    .font(.headline.bold())
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 18)
-                                    .foregroundStyle(.white)
-                                    .background(Color.navy, in: RoundedRectangle(cornerRadius: 16))
-                            }
-                            .buttonStyle(.plain)
-                        }
+                    VStack(spacing: 12) {
+                        dailyBalanceCard
+                        budgetDetails
                     }
-                    .padding(.vertical, 8)
-                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                    .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 12, trailing: 16))
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
                 }
 
-                Section("Heutige Ausgaben") {
+                Section {
                     if viewModel.expenses.isEmpty {
                         ContentUnavailableView("Keine Ausgaben", systemImage: "eurosign.circle", description: Text("Füge deine erste Ausgabe hinzu."))
                             .listRowBackground(Color.clear)
@@ -70,13 +34,33 @@ struct TodayView: View {
                             }
                         }
                     }
+                } header: {
+                    HStack {
+                        Text("Heutige Ausgaben")
+                        Spacer()
+                        if !viewModel.expenses.isEmpty {
+                            Text("\(viewModel.expenses.count)")
+                                .monospacedDigit()
+                                .accessibilityLabel("Ausgaben")
+                        }
+                    }
+                    .font(.footnote.weight(.semibold))
+                    .textCase(nil)
                 }
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
             .background(Color(uiColor: .systemGroupedBackground))
-            .navigationTitle("Mein Budget")
-            .navigationBarTitleDisplayMode(.inline)
+            .animation(.smooth, value: viewModel.expenses)
+            .navigationTitle("Heute")
+            .navigationBarTitleDisplayMode(.large)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { showingAddExpense = true } label: {
+                        Label("Ausgabe erfassen", systemImage: "plus")
+                    }
+                }
+            }
             .sheet(isPresented: $showingAddExpense) {
                 ExpenseEditorView(store: viewModel.store, expense: nil)
             }
@@ -86,13 +70,87 @@ struct TodayView: View {
         }
     }
 
-    private func budgetDetailRow(_ title: String, amount: Double) -> some View {
-        HStack {
-            Text(title).foregroundStyle(.secondary)
-            Spacer()
-            Text(amount, format: .currency(code: "EUR").locale(Locale(identifier: "de_DE")))
-                .fontWeight(.semibold)
-                .foregroundStyle(amount < 0 ? .red : .primary)
+    private var dailyBalanceCard: some View {
+        VStack(alignment: .leading, spacing: 22) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(.current)).uppercased())
+                    .font(.caption.weight(.semibold))
+                    .tracking(0.8)
+                    .foregroundStyle(Color.ledgerMint)
+                Text("Heute verfügbar")
+                    .font(.subheadline)
+                    .foregroundStyle(.white.opacity(0.7))
+            }
+
+            Text(viewModel.dailyAvailable, format: .currency(code: "EUR").locale(.current))
+                .font(.system(size: 46, weight: .bold, design: .rounded))
+                .monospacedDigit()
+                .foregroundStyle(.white)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
+                .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 1 : 0.5)
+                .contentTransition(.numericText(value: viewModel.dailyAvailable))
+                .animation(.smooth, value: viewModel.dailyAvailable)
+
+            VStack(alignment: .leading, spacing: 10) {
+                ProgressView(value: viewModel.spendingProgress)
+                    .progressViewStyle(SlimBarStyle(fill: .ledgerMint, track: .white.opacity(0.18)))
+                    .accessibilityLabel("Tageslimit")
+                    .accessibilityValue("\(viewModel.spendingPercentage) \(String(localized: "Prozent ausgegeben"))")
+                HStack(alignment: .firstTextBaseline) {
+                    Text("\(viewModel.spentToday, format: .currency(code: "EUR").locale(.current)) \(String(localized: "von"))")
+                    Spacer(minLength: 8)
+                    Text(viewModel.dailyLimit, format: .currency(code: "EUR").locale(.current))
+                        .foregroundStyle(.white)
+                }
+                .font(.footnote.weight(.medium))
+                .monospacedDigit()
+                .foregroundStyle(.white.opacity(0.7))
+            }
         }
+        .padding(24)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .heroCard()
+    }
+
+    @ViewBuilder
+    private var budgetDetails: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(spacing: 12) {
+                detailTile(title: "Tageslimit", amount: viewModel.dailyLimit, symbol: "gauge.with.needle")
+                detailTile(title: "Morgen verfügbar", amount: viewModel.tomorrowLimit, symbol: "sunrise")
+            }
+        } else {
+            HStack(spacing: 12) {
+                detailTile(title: "Tageslimit", amount: viewModel.dailyLimit, symbol: "gauge.with.needle")
+                detailTile(title: "Morgen verfügbar", amount: viewModel.tomorrowLimit, symbol: "sunrise")
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func detailTile(title: String, amount: Double, symbol: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Image(systemName: symbol)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Color.navy)
+                .accessibilityHidden(true)
+            Text(title)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .lineLimit(2, reservesSpace: !dynamicTypeSize.isAccessibilitySize)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            Text(amount, format: .currency(code: "EUR").locale(.current))
+                .font(.title3.weight(.semibold))
+                .monospacedDigit()
+                .foregroundStyle(amount < 0 ? .red : .primary)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
+                .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 1 : 0.7)
+                .contentTransition(.numericText(value: amount))
+                .animation(.smooth, value: amount)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .surfaceCard(cornerRadius: 22)
     }
 }

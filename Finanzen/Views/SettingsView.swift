@@ -7,25 +7,38 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section("Darstellung") {
-                    Picker("Erscheinungsbild", selection: $viewModel.theme) {
+                    Picker(selection: $viewModel.theme) {
                         ForEach(AppTheme.allCases) { option in
                             Text(option.title).tag(option)
                         }
+                    } label: {
+                        Label("Erscheinungsbild", systemImage: "circle.lefthalf.filled")
                     }
                 }
-                Section("Erinnerungen") {
-                    Toggle("Monatsbudget erinnern", isOn: $viewModel.monthlyReminderEnabled)
+                Section {
+                    Toggle(isOn: $viewModel.monthlyReminderEnabled) {
+                        Label("Monatsbudget erinnern", systemImage: "bell.badge")
+                    }
+                } header: {
+                    Text("Erinnerungen")
+                } footer: {
                     Text("Erinnert dich am Monatsersten um 9 Uhr daran, dein Budget festzulegen.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
                 }
                 Section("Allgemein") {
-                    LabeledContent("Währung", value: "Euro (€)")
-                    LabeledContent("Sprache", value: "Deutsch")
+                    LabeledContent {
+                        Text("Euro (€)")
+                    } label: {
+                        Label("Währung", systemImage: "eurosign.circle")
+                    }
+                    LabeledContent {
+                        Text(Locale.current.localizedString(forLanguageCode: Locale.current.language.languageCode?.identifier ?? "de")?.capitalized ?? "Deutsch")
+                    } label: {
+                        Label("Sprache", systemImage: "globe")
+                    }
                 }
             }
             .navigationTitle("Einstellungen")
-            .navigationBarTitleDisplayMode(.inline)
+            .navigationBarTitleDisplayMode(.large)
         }
     }
 }

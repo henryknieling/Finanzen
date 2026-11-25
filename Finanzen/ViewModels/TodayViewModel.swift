@@ -20,6 +20,14 @@ final class TodayViewModel: ObservableObject {
     var dailyLimit: Double { store.dailyLimit(on: .now) }
     var dailyAvailable: Double { store.dailyAvailable(on: .now) }
     var spentToday: Double { store.spent(on: .now) }
+    var spendingProgress: Double {
+        guard dailyLimit > 0 else { return 0 }
+        return min(max(spentToday / dailyLimit, 0), 1)
+    }
+    var spendingPercentage: Int {
+        guard dailyLimit > 0 else { return 0 }
+        return Int((spentToday / dailyLimit * 100).rounded())
+    }
 
     var tomorrowLimit: Double {
         let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: .now) ?? .now

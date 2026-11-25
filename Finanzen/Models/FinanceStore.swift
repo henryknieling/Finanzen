@@ -35,7 +35,7 @@ final class FinanceStore: ObservableObject {
     }
 
     func monthTitle(for date: Date) -> String {
-        date.formatted(.dateTime.month(.wide).year().locale(Locale(identifier: "de_DE")))
+        date.formatted(.dateTime.month(.wide).year().locale(.current))
     }
 
     func budget(for month: Date) -> Double {
@@ -133,7 +133,7 @@ final class FinanceStore: ObservableObject {
         manager.registerUndo(withTarget: self) { store in
             store.restore(expense, using: manager)
         }
-        manager.setActionName("Ausgabe löschen")
+        manager.setActionName(String(localized: "Ausgabe löschen"))
     }
 
     private func restore(_ expense: Expense, using manager: UndoManager) {
@@ -143,7 +143,7 @@ final class FinanceStore: ObservableObject {
         manager.registerUndo(withTarget: self) { store in
             store.remove(expense, using: manager)
         }
-        manager.setActionName("Ausgabe wiederherstellen")
+        manager.setActionName(String(localized: "Ausgabe wiederherstellen"))
     }
 
     private func saveExpenses() {

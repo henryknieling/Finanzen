@@ -26,6 +26,7 @@
 		A20000000000000000000019 /* HistoryViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000020 /* HistoryViewModel.swift */; };
 		A20000000000000000000020 /* ExpenseEditorViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000021 /* ExpenseEditorViewModel.swift */; };
 		A20000000000000000000021 /* BudgetReminderScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000022 /* BudgetReminderScheduler.swift */; };
+		B20000000000000000000001 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000001 /* Localizable.strings */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -49,6 +50,7 @@
 		A10000000000000000000020 /* HistoryViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryViewModel.swift; sourceTree = "<group>"; };
 		A10000000000000000000021 /* ExpenseEditorViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExpenseEditorViewModel.swift; sourceTree = "<group>"; };
 		A10000000000000000000022 /* BudgetReminderScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BudgetReminderScheduler.swift; sourceTree = "<group>"; };
+		B10000000000000000000001 /* Localizable.strings */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -71,6 +73,7 @@
 				A30000000000000000000008 /* ViewModels */,
 				A30000000000000000000009 /* Services */,
 				A10000000000000000000005 /* Assets.xcassets */,
+				B10000000000000000000001 /* Localizable.strings */,
 			);
 			path = Finanzen;
 			sourceTree = "<group>";
@@ -195,6 +198,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A20000000000000000000004 /* Assets.xcassets in Resources */,
+				B20000000000000000000001 /* Localizable.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
