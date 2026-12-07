@@ -34,6 +34,11 @@ final class TodayViewModel: ObservableObject {
         return store.dailyLimit(on: tomorrow)
     }
 
+    func refresh() {
+        store.reload()
+        objectWillChange.send()
+    }
+
     func delete(_ expense: Expense, using undoManager: UndoManager?) {
         store.delete(expense, using: undoManager)
     }

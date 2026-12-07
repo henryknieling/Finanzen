@@ -15,6 +15,10 @@ final class FinanceStore: ObservableObject {
     private let calendar = Calendar.current
 
     init() {
+        reload()
+    }
+
+    func reload() {
         if let data = defaults.data(forKey: expensesKey),
            let decoded = try? JSONDecoder().decode([Expense].self, from: data) {
             expenses = decoded

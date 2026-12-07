@@ -2,6 +2,7 @@ import SwiftUI
 
 struct TodayView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.scenePhase) private var scenePhase
     @StateObject private var viewModel: TodayViewModel
     @State private var showingAddExpense = false
     @State private var selectedExpense: Expense?
@@ -52,6 +53,10 @@ struct TodayView: View {
             .scrollContentBackground(.hidden)
             .background(Color(uiColor: .systemGroupedBackground))
             .animation(.smooth, value: viewModel.expenses)
+            .refreshable { viewModel.refresh() }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active { viewModel.refresh() }
+            }
             .navigationTitle("Heute")
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
@@ -85,7 +90,7 @@ struct TodayView: View {
             Text(viewModel.dailyAvailable, format: .currency(code: "EUR").locale(.current))
                 .font(.system(size: 46, weight: .bold, design: .rounded))
                 .monospacedDigit()
-                .foregroundStyle(.white)
+                .foregroundStyle(viewModel.dailyAvailable < 0 ? Color.red : Color.white)
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
                 .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 1 : 0.5)
                 .contentTransition(.numericText(value: viewModel.dailyAvailable))
